@@ -3,11 +3,19 @@ package com.noema.hapticlab
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +26,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -26,7 +35,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -182,13 +192,79 @@ fun VibrationGraph(
             }
         }
 
-        Text(
-            text = "Fabric: $fabricName | Speed: ${displaySpeed.roundToInt()} mm/s | " +
-                "Bumps: ${displayBumps.roundToInt()} per second | Method: $methodName",
-            fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
-            modifier = Modifier.padding(top = 4.dp),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            GraphStatChip(
+                label = "Fabric",
+                value = fabricName,
+                dotColor = accentColor,
+                modifier = Modifier.weight(1f),
+            )
+            GraphStatChip(
+                label = "Speed",
+                value = "${displaySpeed.roundToInt()} mm/s",
+                modifier = Modifier.weight(1f),
+            )
+            GraphStatChip(
+                label = "Bumps/s",
+                value = "${displayBumps.roundToInt()}",
+                modifier = Modifier.weight(0.85f),
+            )
+            GraphStatChip(
+                label = "Method",
+                value = methodName.take(6),
+                modifier = Modifier.weight(0.95f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GraphStatChip(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    dotColor: Color? = null,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = Color(0xFFF3F4F6),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E3E8)),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+        ) {
+            Text(
+                text = label,
+                fontSize = 9.sp,
+                color = Color(0xFF6B7280),
+                maxLines = 1,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (dotColor != null) {
+                    Box(
+                        Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(dotColor),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    text = value,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF1F2937),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
 
@@ -200,5 +276,8 @@ fun textureGraphColor(texture: Texture): Color = when (texture.name) {
     "Corduroy" -> Color(0xFFFFB74D)
     "Wool" -> Color(0xFFA5D6A7)
     "Linen" -> Color(0xFFD7CCC8)
+    "Cotton Blend" -> Color(0xFFB3E5FC)
+    "Polyester" -> Color(0xFFCE93D8)
+    "Viscose" -> Color(0xFFF8BBD0)
     else -> Color(0xFF4DD0E1)
 }

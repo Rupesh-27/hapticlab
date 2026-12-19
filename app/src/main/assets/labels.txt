@@ -1,0 +1,9 @@
+cotton
+cotton_blend
+denim
+polyester
+silk
+viscose
+wool
+linen
+corduroy
