@@ -38,7 +38,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +52,13 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noema.hapticlab.wardrobe.HangerIcon
+import com.noema.hapticlab.wardrobe.TextureTabIcon
+import com.noema.hapticlab.wardrobe.WardrobeScreen
+import com.noema.hapticlab.wardrobe.WardrobeViewModel
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,13 +111,74 @@ class MainActivity : ComponentActivity() {
         fabricClassifier = FabricClassifier(this)
         setContent {
             MaterialTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    HapticLabScreen(
-                        engine = hapticEngine,
-                        signal = textureSignal,
-                        audioEngine = audioEngine,
-                        classifier = fabricClassifier,
-                    )
+                var activeTab by rememberSaveable { mutableIntStateOf(0) }
+                val wardrobeViewModel: WardrobeViewModel = viewModel()
+
+                Scaffold(
+                    containerColor = Color(0xFFF6F7F9),
+                    bottomBar = {
+                        NavigationBar(containerColor = Color.White) {
+                            NavigationBarItem(
+                                selected = activeTab == 0,
+                                onClick = {
+                                    if (activeTab != 0) {
+                                        wardrobeViewModel.onLeaveScreen()
+                                        activeTab = 0
+                                    }
+                                },
+                                icon = {
+                                    TextureTabIcon(
+                                        color = if (activeTab == 0) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color(0xFF6B7280)
+                                        },
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                },
+                                label = { Text("Textures", fontSize = 12.sp) },
+                            )
+                            NavigationBarItem(
+                                selected = activeTab == 1,
+                                onClick = {
+                                    if (activeTab != 1) {
+                                        textureSignal.silence()
+                                        audioEngine.silenceNow()
+                                        hapticEngine.stop()
+                                        activeTab = 1
+                                    }
+                                },
+                                icon = {
+                                    HangerIcon(
+                                        color = if (activeTab == 1) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color(0xFF6B7280)
+                                        },
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                },
+                                label = { Text("Wardrobe", fontSize = 12.sp) },
+                            )
+                        }
+                    },
+                ) { innerPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                    ) {
+                        if (activeTab == 0) {
+                            HapticLabScreen(
+                                engine = hapticEngine,
+                                signal = textureSignal,
+                                audioEngine = audioEngine,
+                                classifier = fabricClassifier,
+                            )
+                        } else {
+                            WardrobeScreen(viewModel = wardrobeViewModel)
+                        }
+                    }
                 }
             }
         }
@@ -1044,7 +1114,7 @@ fun HapticLabScreen(
 }
 
 @Composable
-private fun SectionCard(
+internal fun SectionCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
