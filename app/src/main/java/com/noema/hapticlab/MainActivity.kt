@@ -35,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -113,6 +114,40 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 var activeTab by rememberSaveable { mutableIntStateOf(0) }
                 val wardrobeViewModel: WardrobeViewModel = viewModel()
+                val prefs = remember { getSharedPreferences("hapticlab_prefs", Context.MODE_PRIVATE) }
+                var showFirstLaunchTip by rememberSaveable {
+                    mutableStateOf(!prefs.getBoolean("seen_android16_tip", false))
+                }
+
+                val dismissTip = {
+                    prefs.edit().putBoolean("seen_android16_tip", true).apply()
+                    showFirstLaunchTip = false
+                }
+
+                if (showFirstLaunchTip) {
+                    AlertDialog(
+                        onDismissRequest = dismissTip,
+                        title = {
+                            Text(
+                                text = "Best Experience Tip",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        },
+                        text = {
+                            Text(
+                                text = "Use Android 16 or above and remove your phone case to feel the textures even better.",
+                                fontSize = 14.sp,
+                                color = Color(0xFF374151),
+                            )
+                        },
+                        confirmButton = {
+                            Button(onClick = dismissTip) {
+                                Text("Got it")
+                            }
+                        },
+                    )
+                }
 
                 Scaffold(
                     containerColor = Color(0xFFF6F7F9),
