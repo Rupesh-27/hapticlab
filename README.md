@@ -1,5 +1,8 @@
 # HapticLab: complete project, ready for Antigravity
 
+Online shoppers cannot feel the texture of fabrics or see how a garment looks on them through a screen.
+HapticLab (Texture Touch) combines device haptics, friction sound, live waveform visualization, offline ML fabric detection, and AI virtual try-on so users can feel, hear, and preview clothes directly on their phone.
+
 This folder is a full Android project. You do not need Android Studio's New Project wizard.
 Keep it in its own folder, separate from any other project.
 
@@ -39,7 +42,20 @@ Keep it in its own folder, separate from any other project.
   Android reference for `android.os.Vibrator`, and fix that one line.
 
 ## Using the app
-1. Screenshot the report at the top.
-2. Slide on the grey pad for each fabric, slowly and quickly.
-3. Try the method buttons to compare vibration methods on the same phone.
-4. Blind test: 6 fabrics, so guessing gets about 17% right. 40% or more means the textures are distinct.
+
+### Textures tab
+1. On first launch, a tip dialog appears: for the best haptic feel, use Android 16 or above and remove your phone case. Tap **Got it** to continue.
+2. Under **Fabrics & Method**, pick any built-in fabric (`Silk`, `Cotton`, `Denim`, `Corduroy`, `Wool`, `Linen`) and slide your finger slowly or quickly across the scratch pad to feel the vibration, hear the friction sound, and watch the live waveform graph.
+3. Use **Demo Controls** to toggle **Sound: ON / OFF**, or tap **Auto demo** to cycle through all 6 fabrics automatically at 60 mm/s (tap **Stop demo** to end).
+4. Tap **Upload** under **Cloth photo** to pick a photo from your phone. The offline ML model automatically identifies the fabric (or shows top-3 guesses as a fallback if confidence is low) and updates the pad's vibration, sound, and graph. Tap **Clear** to return to the built-in fabrics.
+5. Under **Fabrics & Method**, try the method buttons (`Auto`, etc.) to compare vibration methods on the same phone.
+6. Under **Blind Test**, tap **Start blind round**, slide on the hidden pad, and guess the fabric (6 fabrics, so guessing gets about 17% right; 40% or more means the textures are distinct).
+7. Expand **Device info** at the bottom to view and screenshot the phone's haptic hardware report.
+
+### Wardrobe tab
+1. Switch to the **Wardrobe** tab in the bottom navigation bar.
+2. In **Step 1: Your photo**, tap **Take photo** (camera) or **Upload** (gallery) to add a front-facing photo of yourself.
+3. In **Step 2: Garment**, tap **Upload** to choose a garment image from your gallery.
+4. Choose the **Garment type** (`Auto`, `Top`, `Bottom`, `Dress`) and **Quality** (`Fast` or `Better`).
+5. Tap **Try it on** to generate the preview (tap **Cancel** anytime while it runs).
+6. View the **Before** and **After** images side by side (tap either to pinch-zoom full screen), then **Save**, **Share**, or tap **Try another** to keep your photo and pick a new garment.
