@@ -18,10 +18,9 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 
-const val DEFAULT_SERVER_URL = "http://192.168.31.72:8000"
+const val DEFAULT_SERVER_URL = "https://iqooo.onrender.com"
 const val TRYON_SIZE = "768x576"
-const val NETWORK_ERROR_MESSAGE =
-    "Cannot reach the try-on server. Check the server address and that your phone is on the same Wi-Fi."
+const val NETWORK_ERROR_MESSAGE = "Network error try again after some times"
 
 enum class GarmentType(val apiValue: String, val label: String) {
     AUTO("auto", "Auto"),

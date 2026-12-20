@@ -37,7 +37,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,7 +79,6 @@ private val WarningText = Color(0xFF92400E)
 private val ErrorBg = Color(0xFFFEF2F2)
 private val ErrorBorder = Color(0xFFFCA5A5)
 private val ErrorText = Color(0xFF991B1B)
-private val SuccessText = Color(0xFF166534)
 
 @Composable
 fun WardrobeScreen(
@@ -91,7 +89,6 @@ fun WardrobeScreen(
     val state by viewModel.uiState.collectAsState()
     val accent = MaterialTheme.colorScheme.primary
 
-    var showSettingsDialog by remember { mutableStateOf(false) }
     var showCameraDeniedDialog by remember { mutableStateOf(false) }
     var pendingCaptureUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var fullScreenImage by remember { mutableStateOf<Pair<String, Bitmap>?>(null) }
@@ -154,36 +151,19 @@ fun WardrobeScreen(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Top bar: title, subtitle, and gear icon for server settings.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Wardrobe",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                )
-                Text(
-                    text = "See how a garment looks on you.",
-                    fontSize = 13.sp,
-                    color = TextMuted,
-                )
-            }
-            IconButton(
-                onClick = {
-                    viewModel.clearHealthState()
-                    showSettingsDialog = true
-                },
-            ) {
-                GearIcon(
-                    color = TextSecondary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+        // Top bar: title and subtitle.
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Wardrobe",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+            )
+            Text(
+                text = "See how a garment looks on you.",
+                fontSize = 13.sp,
+                color = TextMuted,
+            )
         }
 
         // Step 1: Your photo (camera + gallery).
@@ -641,20 +621,6 @@ fun WardrobeScreen(
         )
     }
 
-    // Server settings dialog (gear icon in top bar).
-    if (showSettingsDialog) {
-        ServerSettingsDialog(
-            initialUrl = state.serverUrl,
-            healthState = state.healthState,
-            onTest = { url -> viewModel.testConnection(url) },
-            onSave = { url ->
-                viewModel.saveServerUrl(url)
-                showSettingsDialog = false
-            },
-            onDismiss = { showSettingsDialog = false },
-        )
-    }
-
     // Full-screen pinch-zoom viewer for Before / After / thumbnails.
     fullScreenImage?.let { (label, bitmap) ->
         FullScreenZoomDialog(
@@ -804,82 +770,6 @@ private fun ComparisonImageTile(
                 .clickable(onClick = onClick),
         )
     }
-}
-
-@Composable
-private fun ServerSettingsDialog(
-    initialUrl: String,
-    healthState: HealthUiState,
-    onTest: (String) -> Unit,
-    onSave: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var draftUrl by remember(initialUrl) { mutableStateOf(initialUrl) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "Server settings",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
-                    value = draftUrl,
-                    onValueChange = { draftUrl = it },
-                    label = { Text("Server address") },
-                    placeholder = { Text(DEFAULT_SERVER_URL) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                OutlinedButton(
-                    onClick = { onTest(draftUrl) },
-                    enabled = healthState !is HealthUiState.Testing,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    if (healthState is HealthUiState.Testing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Testing...")
-                    } else {
-                        Text("Test connection")
-                    }
-                }
-
-                when (healthState) {
-                    is HealthUiState.Connected -> Text(
-                        text = healthState.message,
-                        fontSize = 12.sp,
-                        color = SuccessText,
-                    )
-                    is HealthUiState.Error -> Text(
-                        text = healthState.message,
-                        fontSize = 12.sp,
-                        color = ErrorText,
-                    )
-                    else -> Unit
-                }
-            }
-        },
-        confirmButton = {
-            Button(onClick = { onSave(draftUrl) }) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        },
-    )
 }
 
 @Composable
