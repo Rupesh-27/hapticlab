@@ -1,0 +1,22 @@
+# Virtual wardrobe (offline try-on). Versions are the ones tested on Windows 11, Python 3.10,
+# RTX 3050 6 GB. Install PyTorch with CUDA 12.1 first:
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+torchvision==0.20.1
+numpy<2
+diffusers==0.31.0
+transformers==5.1.0
+accelerate==1.15.0
+huggingface_hub==1.33.0
+safetensors==0.8.0
+peft==0.21.2
+omegaconf==2.3.0
+mediapipe==0.10.14
+opencv-python==4.8.1.78
+scikit-image==0.25.2
+scipy==1.15.3
+pillow==11.3.0
+tqdm==4.67.3
+fastapi==0.115.8
+uvicorn==0.34.0
+python-multipart==0.0.20

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual try-on test</title>
+<style>body{font-family:sans-serif;margin:12px}img{max-width:48%;margin:1%}button{font-size:18px;padding:8px 16px}</style>
+</head><body>
+<h3>Virtual try-on (test page)</h3>
+<p>Person photo (front-facing): <input type="file" id="person" accept="image/*"></p>
+<p>Garment photo (whole garment, flat or worn): <input type="file" id="garment" accept="image/*"></p>
+<p>Type: <select id="type"><option>auto</option><option>upper</option><option>lower</option><option>overall</option></select>
+Steps: <select id="steps"><option>20</option><option>30</option></select></p>
+<p><button id="go">Generate</button> <span id="status"></span></p>
+<div id="out"></div>
+<script>
+const $ = id => document.getElementById(id);
+$("go").onclick = async () => {
+  const p = $("person").files[0], g = $("garment").files[0];
+  if (!p || !g) { $("status").textContent = "Choose both photos."; return; }
+  const fd = new FormData();
+  fd.append("person", p); fd.append("garment", g);
+  fd.append("garment_type", $("type").value); fd.append("steps", $("steps").value);
+  $("go").disabled = true; $("out").innerHTML = "";
+  const t0 = Date.now();
+  const timer = setInterval(() => $("status").textContent = "Generating... " + ((Date.now() - t0) / 1000).toFixed(0) + " s", 500);
+  try {
+    const r = await fetch("/tryon", {method: "POST", body: fd});
+    const j = await r.json();
+    if (!j.ok) { $("out").innerHTML = "<p><b>" + j.message + "</b></p>"; }
+    else if (j.blocked) { $("out").innerHTML = "<p><b>Result hidden by safety filter</b></p>"; }
+    else {
+      $("out").innerHTML =
+        '<img src="' + URL.createObjectURL(p) + '"><img src="data:image/png;base64,' + j.result_png_base64 + '">' +
+        (j.warning ? '<p style="color:red">' + j.warning + "</p>" : "") +
+        "<p><i>" + j.note + "</i></p><p>type: " + j.detected_type + " | server time: " + j.seconds + " s</p>";
+    }
+  } catch (e) { $("out").textContent = "Cannot reach the server: " + e; }
+  clearInterval(timer); $("status").textContent = "Done in " + ((Date.now() - t0) / 1000).toFixed(0) + " s"; $("go").disabled = false;
+};
+</script>
+</body></html>
